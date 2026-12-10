@@ -16,10 +16,32 @@ A Claude skill that turns "I want to learn X" into a real study session:
 
 ## Install
 
-- **Claude app / claude.ai:** download [`visual-tutor.skill`](visual-tutor.skill) and
-  upload it where you manage your skills (or save it from the file card).
-- **Claude Code:** copy the `visual-tutor/` folder to `~/.claude/skills/visual-tutor/`
-  (or `.claude/skills/` inside a project).
+### Claude Code, one command
+
+**Windows** (cmd or PowerShell):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Veracept/study_with_claude/main/install.ps1 | iex"
+```
+
+**macOS / Linux:**
+
+```
+curl -fsSL https://raw.githubusercontent.com/Veracept/study_with_claude/main/install.sh | bash
+```
+
+Both install the skill to `~/.claude/skills/visual-tutor/` and replace an older copy
+there, so running the command again updates it. Then start a new Claude Code session.
+
+### Claude app / claude.ai
+
+Download [`visual-tutor.skill`](visual-tutor.skill) and upload it where you manage your
+skills (or save it from the file card).
+
+### Manually
+
+Copy the `visual-tutor/` folder to `~/.claude/skills/visual-tutor/` (or to
+`.claude/skills/` inside a project).
 
 ## What's inside
 
