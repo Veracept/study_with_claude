@@ -124,8 +124,8 @@ If you are unsure whether LaTeX renders, put formulas in a widget, or ask once.
 | Structure (sets, Venn, trees, proof flow, molecules, circuits) | Static SVG, written directly |
 
 How to use a template: read it, keep the structure, and replace only the `DATA` object at
-the top of the last `<script>` (and the UI labels, translated into the learner's
-language). Escape backslashes in JS strings (`"\\frac{1}{2}"`). Keep widgets compact
+the top of the last `<script>`. Translate its `labels` (button and status texts) into the
+learner's language. Escape backslashes in JS strings (`"\\frac{1}{2}"`). Keep widgets compact
 (3-8 steps, 3-5 quiz questions, 1-2 sliders) and split big material into several. Keep
 the explanations in your reply, outside the widget. Round every displayed number.
 Check the math in DATA before sending: a wrong but beautiful formula is worse than an

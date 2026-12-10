@@ -24,16 +24,20 @@ var DATA = {
       explain: "Antiderivative $\\tfrac{x^2}{2}$, so $\\tfrac{4}{2} - 0 = 2$. It is also the area of a triangle with base 2 and height 2." },
     { q: "Which function has derivative $2x$?", options: ["$x^2 + 5$", "$2x^2$", "$\\ln x$", "$2$"], answer: 0,
       explain: "$(x^2)' = 2x$, and a constant like 5 disappears when differentiated." }
-  ]
+  ],
+  labels: { question: "Question {i} of {n}", score: "Score: {s}", correct: "Correct.", wrong: "Not quite.",
+    next: "Next question", finish: "Finish", done: "Done: {s} / {n}", again: "Try again" }
 };
+var L = DATA.labels;
+function fmt(t, o){ return t.replace(/\{(\w)\}/g, function(m, k){ return o[k]; }); }
 var i = 0, score = 0, answered = false;
 var qEl = document.getElementById('qz-q'), optsEl = document.getElementById('qz-opts'),
     expEl = document.getElementById('qz-exp'), nextBtn = document.getElementById('qz-next');
 function math(el){ renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }
 function show(){
   var item = DATA.questions[i]; answered = false;
-  document.getElementById('qz-pos').textContent = 'Question ' + (i + 1) + ' of ' + DATA.questions.length;
-  document.getElementById('qz-score').textContent = 'Score: ' + score;
+  document.getElementById('qz-pos').textContent = fmt(L.question, {i: i + 1, n: DATA.questions.length});
+  document.getElementById('qz-score').textContent = fmt(L.score, {s: score});
   qEl.textContent = item.q; math(qEl);
   optsEl.innerHTML = ''; expEl.textContent = ''; nextBtn.style.display = 'none';
   item.options.forEach(function(o, k){
@@ -42,10 +46,10 @@ function show(){
       if (answered) return; answered = true;
       if (k === item.answer) { score++; b.classList.add('qz-ok'); }
       else { b.classList.add('qz-bad'); optsEl.children[item.answer].classList.add('qz-ok'); }
-      document.getElementById('qz-score').textContent = 'Score: ' + score;
-      expEl.textContent = (k === item.answer ? 'Correct. ' : 'Not quite. ') + item.explain; math(expEl);
+      document.getElementById('qz-score').textContent = fmt(L.score, {s: score});
+      expEl.textContent = (k === item.answer ? L.correct : L.wrong) + ' ' + item.explain; math(expEl);
       nextBtn.style.display = 'inline-block';
-      nextBtn.textContent = i + 1 < DATA.questions.length ? 'Next question' : 'Finish';
+      nextBtn.textContent = i + 1 < DATA.questions.length ? L.next : L.finish;
     };
     optsEl.appendChild(b);
   });
@@ -55,9 +59,9 @@ nextBtn.onclick = function(){
   if (finished) { finished = false; i = 0; score = 0; show(); return; }
   if (i + 1 < DATA.questions.length) { i++; show(); return; }
   finished = true;
-  qEl.textContent = 'Done: ' + score + ' / ' + DATA.questions.length;
+  qEl.textContent = fmt(L.done, {s: score, n: DATA.questions.length});
   optsEl.innerHTML = ''; expEl.textContent = '';
-  nextBtn.textContent = 'Try again';
+  nextBtn.textContent = L.again;
 };
 show();
 </script>

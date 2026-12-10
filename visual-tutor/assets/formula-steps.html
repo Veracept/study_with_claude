@@ -11,8 +11,8 @@
   <div id="fs-task" class="fs-tex" style="padding-bottom:8px"></div>
   <div id="fs-list"></div>
   <div style="display:flex;gap:8px;margin-top:12px">
-    <button id="fs-next">Next step</button>
-    <button id="fs-all">Show all</button>
+    <button id="fs-next"></button>
+    <button id="fs-all"></button>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -23,8 +23,10 @@ var DATA = {
     { tex: "\\int x^2\\,dx = \\frac{x^3}{3} + C", note: "Antiderivative: raise the power by 1, divide by the new power" },
     { tex: "\\int_0^1 x^2\\,dx = \\left.\\frac{x^3}{3}\\right|_0^1", note: "Newton-Leibniz: F(b) - F(a)" },
     { tex: "= \\frac{1^3}{3} - \\frac{0^3}{3} = \\frac{1}{3}", note: "Substitute the bounds" }
-  ]
+  ],
+  labels: { next: "Next step", all: "Show all", restart: "Start over" }
 };
+document.getElementById('fs-all').textContent = DATA.labels.all;
 function tex(el, s){ katex.render(s, el, {displayMode:true, throwOnError:false}); }
 tex(document.getElementById('fs-task'), DATA.task);
 var list = document.getElementById('fs-list'), shown = 0, rows = [];
@@ -40,7 +42,7 @@ DATA.steps.forEach(function(s, i){
 var next = document.getElementById('fs-next');
 function update(){
   rows.forEach(function(r, i){ r.classList.toggle('fs-hidden', i >= shown); });
-  next.textContent = shown >= rows.length ? 'Start over' : 'Next step';
+  next.textContent = shown >= rows.length ? DATA.labels.restart : DATA.labels.next;
 }
 next.onclick = function(){ shown = shown >= rows.length ? 0 : shown + 1; update(); };
 document.getElementById('fs-all').onclick = function(){ shown = rows.length; update(); };
