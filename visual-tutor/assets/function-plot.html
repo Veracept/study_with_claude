@@ -1,0 +1,76 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<h2 class="sr-only">Function plot with adjustable parameter and shaded region</h2>
+<div style="padding:0.5rem 0">
+  <div id="fp-legend" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--text-secondary);margin-bottom:8px"></div>
+  <svg id="fp-svg" viewBox="0 0 640 360" width="100%" style="display:block;touch-action:none"></svg>
+  <div id="fp-sliders" style="margin-top:8px"></div>
+  <div id="fp-readout" style="font-size:16px;margin-top:6px"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+var DATA = {
+  xRange: [-0.5, 1.5], yRange: [-0.5, 1.5],
+  params: [ { name: "a", label: "a", min: 0.7, max: 1.5, step: 0.05, value: 1 } ],
+  curves: [
+    { tex: "y = x", color: "#534AB7", f: function(x, p){ return x; } },
+    { tex: "y = a\\,x^2", color: "#0F6E56", f: function(x, p){ return p.a * x * x; } }
+  ],
+  shade: { lower: 1, upper: 0, from: function(p){ return 0; }, to: function(p){ return Math.min(1 / p.a, 1.5); }, color: "#5DCAA5" },
+  readout: function(p){
+    var b = 1 / p.a;
+    var area = b * b / 2 - p.a * b * b * b / 3;
+    return "|B'| = \\int_0^{" + b.toFixed(2) + "} (x - " + p.a.toFixed(2) + "x^2)\\,dx \\approx " + area.toFixed(3);
+  }
+};
+var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('fp-svg');
+var W = 640, H = 360, M = 30, P = {};
+DATA.params.forEach(function(q){ P[q.name] = q.value; });
+function sx(x){ return M + (x - DATA.xRange[0]) / (DATA.xRange[1] - DATA.xRange[0]) * (W - 2 * M); }
+function sy(y){ return H - M - (y - DATA.yRange[0]) / (DATA.yRange[1] - DATA.yRange[0]) * (H - 2 * M); }
+function el(tag, attrs){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+function ticks(a, b){ var s = Math.pow(10, Math.floor(Math.log10(b - a))); if ((b - a) / s < 4) s /= 2; if ((b - a) / s < 4) s /= 2.5; var r = []; for (var t = Math.ceil(a / s) * s; t <= b + 1e-9; t += s) r.push(Math.round(t / s) * s); return r; }
+function draw(){
+  svg.innerHTML = '';
+  ticks(DATA.xRange[0], DATA.xRange[1]).forEach(function(t){
+    el('line', {x1: sx(t), x2: sx(t), y1: M, y2: H - M, stroke: 'var(--border)', 'stroke-width': 1});
+    var tx = el('text', {x: sx(t), y: sy(0) + 14, 'text-anchor': 'middle', style: 'font-size:11px;fill:var(--text-muted)'}); tx.textContent = +t.toFixed(2);
+  });
+  ticks(DATA.yRange[0], DATA.yRange[1]).forEach(function(t){
+    el('line', {x1: M, x2: W - M, y1: sy(t), y2: sy(t), stroke: 'var(--border)', 'stroke-width': 1});
+    if (Math.abs(t) > 1e-9) { var ty = el('text', {x: sx(0) - 6, y: sy(t) + 4, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--text-muted)'}); ty.textContent = +t.toFixed(2); }
+  });
+  el('line', {x1: M, x2: W - M, y1: sy(0), y2: sy(0), stroke: 'var(--text-secondary)', 'stroke-width': 1});
+  el('line', {x1: sx(0), x2: sx(0), y1: M, y2: H - M, stroke: 'var(--text-secondary)', 'stroke-width': 1});
+  if (DATA.shade) {
+    var s = DATA.shade, a = s.from(P), b = s.to(P), n = 120, up = [], lo = [];
+    for (var k = 0; k <= n; k++) { var x = a + (b - a) * k / n;
+      up.push(sx(x) + ',' + sy(DATA.curves[s.upper].f(x, P)));
+      lo.unshift(sx(x) + ',' + sy(s.lower == null ? 0 : DATA.curves[s.lower].f(x, P))); }
+    el('polygon', {points: up.concat(lo).join(' '), fill: s.color, 'fill-opacity': 0.35, stroke: 'none'});
+  }
+  DATA.curves.forEach(function(c){
+    var pts = [], n = 300;
+    for (var k = 0; k <= n; k++) { var x = DATA.xRange[0] + (DATA.xRange[1] - DATA.xRange[0]) * k / n, y = c.f(x, P);
+      if (isFinite(y) && y > DATA.yRange[0] - 5 && y < DATA.yRange[1] + 5) pts.push(sx(x) + ',' + sy(y)); }
+    el('polyline', {points: pts.join(' '), fill: 'none', stroke: c.color, 'stroke-width': 2.5});
+  });
+  if (DATA.readout) katex.render(DATA.readout(P), document.getElementById('fp-readout'), {throwOnError: false});
+}
+var leg = document.getElementById('fp-legend');
+DATA.curves.forEach(function(c){
+  var item = document.createElement('span'); item.style.display = 'flex'; item.style.alignItems = 'center'; item.style.gap = '6px';
+  var sw = document.createElement('span'); sw.style.cssText = 'width:16px;height:3px;border-radius:2px;background:' + c.color;
+  var t = document.createElement('span'); katex.render(c.tex, t, {throwOnError: false});
+  item.appendChild(sw); item.appendChild(t); leg.appendChild(item);
+});
+var box = document.getElementById('fp-sliders');
+DATA.params.forEach(function(q){
+  var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;margin:6px 0';
+  var lab = document.createElement('span'); lab.style.cssText = 'font-size:14px;color:var(--text-secondary);min-width:20px'; katex.render(q.label, lab, {throwOnError: false});
+  var inp = document.createElement('input'); inp.type = 'range'; inp.min = q.min; inp.max = q.max; inp.step = q.step; inp.value = q.value; inp.style.flex = '1';
+  var out = document.createElement('span'); out.style.cssText = 'font-size:14px;font-weight:500;min-width:40px'; out.textContent = (+q.value).toFixed(2);
+  inp.oninput = function(){ P[q.name] = +inp.value; out.textContent = P[q.name].toFixed(2); draw(); };
+  row.appendChild(lab); row.appendChild(inp); row.appendChild(out); box.appendChild(row);
+});
+draw();
+</script>

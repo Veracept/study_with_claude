@@ -1,0 +1,46 @@
+<style>
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mp-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mp-rec{border:2px solid var(--fill-accent,var(--text-accent))}
+.mp-badge{align-self:flex-start;background:var(--bg-accent);color:var(--text-accent);font-size:12px;padding:2px 10px;border-radius:var(--radius)}
+.mp-title{font-size:15px;font-weight:500}
+.mp-desc{font-size:13px;color:var(--text-secondary);line-height:1.5;flex:1}
+.mp-steps{font-size:12px;color:var(--text-muted)}
+</style>
+<h2 class="sr-only">Choice of four study modes</h2>
+<div style="padding:0.5rem 0">
+  <div id="mp-grid" class="mp-grid"></div>
+  <div id="mp-note" style="font-size:13px;color:var(--text-secondary);margin-top:10px"></div>
+</div>
+<script>
+var DATA = {
+  recommended: 1,
+  pickLabel: "Choose",
+  recommendedLabel: "Recommended",
+  promptTemplate: "Mode {n}: {title}",
+  fallbackNote: "Type the mode number in the chat.",
+  modes: [
+    { n: 1, icon: "ti-books", title: "Theory + warm-up + problems", desc: "Theory in parts, short warm-up problems, then real problems with hints.", steps: "3 parts · ~2 h" },
+    { n: 2, icon: "ti-book", title: "Theory + problems", desc: "Compact theory, then real problems with hints.", steps: "~1.5 h" },
+    { n: 3, icon: "ti-bulb", title: "Problems with help", desc: "Straight to problems. Theory only where it's needed.", steps: "~1 h" },
+    { n: 4, icon: "ti-target", title: "Solo problems", desc: "You solve alone; I check, score and analyse mistakes.", steps: "~45 min" }
+  ]
+};
+var grid = document.getElementById('mp-grid');
+DATA.modes.forEach(function(m){
+  var c = document.createElement('div'); c.className = 'mp-card' + (m.n === DATA.recommended ? ' mp-rec' : '');
+  if (m.n === DATA.recommended) { var b = document.createElement('span'); b.className = 'mp-badge'; b.textContent = DATA.recommendedLabel; c.appendChild(b); }
+  var t = document.createElement('div'); t.className = 'mp-title';
+  var ic = document.createElement('i'); ic.className = 'ti ' + m.icon; ic.setAttribute('aria-hidden', 'true'); ic.style.cssText = 'font-size:18px;vertical-align:-3px;margin-right:6px';
+  t.appendChild(ic); t.appendChild(document.createTextNode(m.n + '. ' + m.title));
+  var d = document.createElement('div'); d.className = 'mp-desc'; d.textContent = m.desc;
+  var s = document.createElement('div'); s.className = 'mp-steps'; s.textContent = m.steps || '';
+  var btn = document.createElement('button'); btn.textContent = DATA.pickLabel + ' ↗';
+  btn.onclick = function(){
+    var text = DATA.promptTemplate.replace('{n}', m.n).replace('{title}', m.title);
+    if (typeof sendPrompt === 'function') sendPrompt(text);
+    else document.getElementById('mp-note').textContent = DATA.fallbackNote;
+  };
+  c.appendChild(t); c.appendChild(d); c.appendChild(s); c.appendChild(btn); grid.appendChild(c);
+});
+</script>

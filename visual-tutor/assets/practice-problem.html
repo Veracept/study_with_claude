@@ -1,0 +1,90 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+.pp-box{border-top:0.5px solid var(--border);padding-top:10px;margin-top:10px}
+.pp-hint{font-size:14px;line-height:1.6;padding:8px 12px;margin:6px 0;background:var(--bg-neutral);border-radius:var(--radius)}
+.pp-msg{font-size:14px;margin-top:8px}
+.pp-step{padding:4px 0;font-size:15px;overflow-x:auto}
+.pp-note{font-size:13px;color:var(--text-secondary)}
+</style>
+<h2 class="sr-only">Practice problem with answer check and hints</h2>
+<div style="padding:0.5rem 0">
+  <div id="pp-id" style="font-size:13px;color:var(--text-secondary)"></div>
+  <div id="pp-q" style="font-size:16px;margin:6px 0 10px;line-height:1.7"></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input id="pp-in" type="text" style="flex:1;min-width:140px">
+    <button id="pp-check"></button>
+    <button id="pp-hintbtn"></button>
+    <button id="pp-solbtn"></button>
+  </div>
+  <div id="pp-err" style="font-size:13px;color:var(--text-danger);margin-top:4px"></div>
+  <div id="pp-msg" class="pp-msg"></div>
+  <div id="pp-hints"></div>
+  <div id="pp-sol"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+var DATA = {
+  id: "P1",
+  question: "Oblicz granicę (compute the limit): $\\displaystyle\\lim_{x\\to 2}\\frac{x^2-4}{x-2}$",
+  answer: 4,
+  tolerance: 1e-6,
+  placeholder: "Your answer, e.g. 4 or 1/3",
+  hints: [
+    "What do you get if you substitute $x = 2$ directly?",
+    "It's a $\\tfrac{0}{0}$ form. Try factoring the numerator: $a^2 - b^2 = (a-b)(a+b)$.",
+    "$\\dfrac{x^2-4}{x-2} = \\dfrac{(x-2)(x+2)}{x-2} = x + 2$ for $x \\ne 2$. Now substitute."
+  ],
+  solution: [
+    { tex: "\\lim_{x\\to 2}\\frac{x^2-4}{x-2} = \\lim_{x\\to 2}\\frac{(x-2)(x+2)}{x-2}", note: "Difference of squares" },
+    { tex: "= \\lim_{x\\to 2}(x+2)", note: "Cancel x - 2 (allowed, because x ≠ 2 near the limit)" },
+    { tex: "= 4", note: "Now direct substitution works" }
+  ],
+  solutionNeedsAttempt: true,
+  labels: { check: "Check", hint: "Hint", noMoreHints: "No more hints", solution: "Show solution",
+    correct: "Correct!", wrong: "Not yet. Try again, or take a hint.", empty: "Enter an answer first",
+    invalid: "Enter a number or a fraction like 1/3", attemptFirst: "Try at least once first", hintN: "Hint" }
+};
+var L = DATA.labels, hintsShown = 0, attempts = 0;
+function math(el){ renderMathInElement(el, {delimiters:[{left:'$',right:'$',display:false}], throwOnError:false}); }
+function setText(id, s){ var e = document.getElementById(id); e.textContent = s; math(e); return e; }
+setText('pp-id', DATA.id); setText('pp-q', DATA.question);
+var inp = document.getElementById('pp-in'); inp.placeholder = DATA.placeholder;
+var hintBtn = document.getElementById('pp-hintbtn'), solBtn = document.getElementById('pp-solbtn');
+document.getElementById('pp-check').textContent = L.check; solBtn.textContent = L.solution;
+if (!DATA.hints.length) hintBtn.style.display = 'none'; else hintBtn.textContent = L.hint + ' (' + DATA.hints.length + ')';
+function parse(s){
+  s = s.trim().replace(',', '.').replace(/\s+/g, '');
+  var m = s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); if (m) return +m[1] / +m[2];
+  return /^-?\d*\.?\d+(e-?\d+)?$/i.test(s) ? +s : NaN;
+}
+inp.oninput = function(){ document.getElementById('pp-err').textContent = ''; };
+document.getElementById('pp-check').onclick = function(){
+  var err = document.getElementById('pp-err'), msg = document.getElementById('pp-msg');
+  if (!inp.value.trim()) { err.textContent = L.empty; return; }
+  var v = parse(inp.value); if (isNaN(v)) { err.textContent = L.invalid; return; }
+  err.textContent = ''; attempts++;
+  var ok = Math.abs(v - DATA.answer) <= DATA.tolerance * Math.max(1, Math.abs(DATA.answer));
+  msg.textContent = ok ? L.correct : L.wrong;
+  msg.style.color = ok ? 'var(--text-success)' : 'var(--text-danger)';
+};
+hintBtn.onclick = function(){
+  if (hintsShown >= DATA.hints.length) return;
+  var h = document.createElement('div'); h.className = 'pp-hint';
+  h.textContent = L.hintN + ' ' + (hintsShown + 1) + ': ' + DATA.hints[hintsShown]; math(h);
+  document.getElementById('pp-hints').appendChild(h); hintsShown++;
+  hintBtn.textContent = hintsShown >= DATA.hints.length ? L.noMoreHints : L.hint + ' (' + (DATA.hints.length - hintsShown) + ')';
+};
+solBtn.onclick = function(){
+  var err = document.getElementById('pp-err');
+  if (DATA.solutionNeedsAttempt && attempts === 0) { err.textContent = L.attemptFirst; return; }
+  var box = document.getElementById('pp-sol'); if (box.childNodes.length) return;
+  box.className = 'pp-box';
+  DATA.solution.forEach(function(s){
+    var row = document.createElement('div'); row.className = 'pp-step';
+    var t = document.createElement('div'); katex.render(s.tex, t, {displayMode:true, throwOnError:false});
+    var n = document.createElement('div'); n.className = 'pp-note'; n.textContent = s.note || '';
+    row.appendChild(t); row.appendChild(n); box.appendChild(row);
+  });
+};
+</script>

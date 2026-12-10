@@ -1,0 +1,49 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<h2 class="sr-only">Animation: Riemann sums approaching the integral as the number of rectangles grows</h2>
+<div style="padding:0.5rem 0">
+  <svg id="an-svg" viewBox="0 0 640 320" width="100%" style="display:block"></svg>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+    <button id="an-play" aria-label="Play"><i class="ti ti-player-play" aria-hidden="true"></i></button>
+    <input id="an-scrub" type="range" min="0" max="1" step="1" value="0" style="flex:1">
+    <span id="an-frame" style="font-size:14px;font-weight:500;min-width:60px"></span>
+  </div>
+  <div id="an-caption" style="font-size:16px;margin-top:6px"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+var DATA = {
+  frames: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64],
+  frameLabel: function(n){ return 'n = ' + n; },
+  msPerFrame: 700,
+  draw: function(svg, n, h){
+    var f = function(x){ return x * x; };
+    var sx = function(x){ return 40 + x * 560; }, sy = function(y){ return 290 - y * 260; };
+    var sum = 0, dx = 1 / n;
+    for (var k = 0; k < n; k++) { var x = k * dx, y = f(x + dx); sum += y * dx;
+      h('rect', {x: sx(x), y: sy(y), width: Math.max(sx(dx) - sx(0) - 1, 0.5), height: sy(0) - sy(y), fill: '#AFA9EC', 'fill-opacity': 0.6, stroke: '#534AB7', 'stroke-width': 0.5}); }
+    var pts = []; for (var i = 0; i <= 100; i++) pts.push(sx(i / 100) + ',' + sy(f(i / 100)));
+    h('polyline', {points: pts.join(' '), fill: 'none', stroke: '#0F6E56', 'stroke-width': 2.5});
+    h('line', {x1: sx(0), x2: sx(1.02), y1: sy(0), y2: sy(0), stroke: 'var(--text-secondary)'});
+    h('line', {x1: sx(0), x2: sx(0), y1: sy(0), y2: sy(1.05), stroke: 'var(--text-secondary)'});
+    return 'S_{' + n + '} = \\sum_{k=1}^{' + n + '} f(x_k)\\,\\Delta x \\approx ' + sum.toFixed(4) + '\\;\\longrightarrow\\; \\int_0^1 x^2\\,dx = 0.3333';
+  }
+};
+var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('an-svg');
+var scrub = document.getElementById('an-scrub'), play = document.getElementById('an-play'), idx = 0, timer = null;
+scrub.max = DATA.frames.length - 1;
+function h(tag, attrs){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+function render(){
+  svg.innerHTML = ''; var fr = DATA.frames[idx], cap = DATA.draw(svg, fr, h);
+  scrub.value = idx; document.getElementById('an-frame').textContent = DATA.frameLabel(fr);
+  if (cap) katex.render(cap, document.getElementById('an-caption'), {throwOnError: false});
+}
+function setPlaying(on){
+  if (timer) { clearInterval(timer); timer = null; }
+  play.innerHTML = on ? '<i class="ti ti-player-pause" aria-hidden="true"></i>' : '<i class="ti ti-player-play" aria-hidden="true"></i>';
+  play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  if (on) timer = setInterval(function(){ if (idx >= DATA.frames.length - 1) { setPlaying(false); return; } idx++; render(); }, DATA.msPerFrame);
+}
+play.onclick = function(){ if (timer) { setPlaying(false); return; } if (idx >= DATA.frames.length - 1) idx = 0; render(); setPlaying(true); };
+scrub.oninput = function(){ setPlaying(false); idx = +scrub.value; render(); };
+render();
+</script>
